@@ -170,9 +170,10 @@ inline float silu_t(float x) { return x / (1.0f + exp_torch(-x)); }
 // q4_moe.cl's load_tile8, verbatim (its dot8 is unrolled into tile_dot_rows below).
 inline void load_tile8(const __global uint* restrict tile, uint lane, uint* wv) {
   (void)lane;
-  const uint8 b = intel_sub_group_block_read8(tile);
-  wv[0] = b.s0; wv[1] = b.s1; wv[2] = b.s2; wv[3] = b.s3;
-  wv[4] = b.s4; wv[5] = b.s5; wv[6] = b.s6; wv[7] = b.s7;
+  const uint4 b0 = intel_sub_group_block_read4(tile);
+  const uint4 b1 = intel_sub_group_block_read4(tile + 64);
+  wv[0] = b0.s0; wv[1] = b0.s1; wv[2] = b0.s2; wv[3] = b0.s3;
+  wv[4] = b1.s0; wv[5] = b1.s1; wv[6] = b1.s2; wv[7] = b1.s3;
 }
 #if EXP_BITS == 8
 // An int8 tile's 16 words of the lane's column: two block reads of 8 rows.

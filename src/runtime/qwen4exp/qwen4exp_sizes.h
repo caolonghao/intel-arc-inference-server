@@ -551,22 +551,23 @@ struct RowsPrice {
   std::array<double, kTpRows / kVerifyRows - 1> list32x1{}, list32x2{};
   std::array<double, kTpRows64 / kVerifyRows - 1> list64x1{}, list64x2{};
 };
-inline constexpr RowsPrice kRowsPriceOneCard{{16.39, 16.26, 17.41}, 17.14, 12.18, 1.30,
-                                             {6.90, 7.95, 8.93, 9.49, 9.80, 10.42, 11.00, 11.54},
-                                             {18.34, 19.56, 20.19, 22.91, 24.13, 25.45, 26.15}, 2.17, 1.62, {},
+// Base fields calibrated on Max 1100 (PVC) at 4k; 1.13.0 list64 / list32x* / list64x* fields retain upstream B70 values until PVC-calibrated.
+inline constexpr RowsPrice kRowsPriceOneCard{{25.80, 24.14, 25.42}, 26.27, 19.01, 2.25,
+                                             {11.31, 12.91, 13.58, 14.41, 14.92, 15.55, 16.95, 17.86},
+                                             {26.72, 28.21, 29.70, 31.19, 32.98, 34.32, 35.66}, 3.36, 2.60, {},
                                              {11.85, 12.50, 13.15, 13.80, 14.79, 15.66, 15.75},
                                              {14.26, 15.20, 16.14, 17.08, 18.43, 19.62, 19.89}};
 inline constexpr RowsPrice kRowsPriceTp{
-    {13.64, 13.53, 13.83}, 13.99, 9.39, 1.55, {5.23, 6.03, 6.80, 7.33, 7.82, 8.26, 8.59, 8.96},
-    {15.93, 16.99, 17.53, 18.87, 19.49, 20.32, 20.66}, 2.48, 1.83,
+    {23.25, 22.37, 23.08}, 23.11, 15.86, 2.50, {9.89, 11.01, 11.30, 12.61, 13.03, 13.46, 14.65, 15.88},
+    {25.67, 26.62, 27.57, 28.52, 29.62, 31.03, 31.35}, 3.85, 2.92,
     {24.21, 25.05, 25.60, 26.97, 27.61, 28.39, 28.76, 29.93, 30.48, 31.11, 31.52, 32.42, 32.83, 33.64, 33.83},
     {9.37, 9.69, 10.01, 10.33, 10.80, 11.30, 11.28},
     {12.84, 13.22, 13.60, 13.98, 14.60, 15.06, 15.11},
     {12.84, 13.15, 13.46, 13.77, 14.08, 14.39, 14.70, 15.01, 15.55, 15.95, 16.40, 16.67, 16.86, 17.25, 17.15},
     {16.97, 17.32, 17.67, 18.02, 18.37, 18.72, 19.07, 19.42, 19.89, 20.40, 20.70, 21.10, 21.41, 21.84, 21.89}};
 inline constexpr RowsPrice kRowsPriceFlashNextTp{
-    {23.19, 22.55, 23.78}, 23.87, 16.13, 2.07, {8.98, 10.19, 11.12, 12.27, 12.90, 13.82, 14.60, 15.37},
-    {31.93, 33.00, 34.07, 35.14, 36.17, 37.46, 38.34}, 3.62, 2.44,
+    {35.86, 34.47, 35.20}, 35.97, 23.81, 3.08, {14.98, 15.81, 17.61, 18.33, 19.17, 20.22, 21.92, 22.87},
+    {43.87, 45.03, 46.19, 47.35, 48.79, 50.03, 50.82}, 4.67, 3.53,
     {50.69, 51.78, 52.87, 53.96, 55.05, 56.14, 57.23, 58.32, 59.33, 60.47, 61.41, 63.16, 64.04, 65.09, 65.96},
     {15.32, 15.92, 16.52, 17.12, 18.01, 18.76, 18.92},
     {20.57, 21.36, 22.15, 22.94, 23.73, 24.85, 25.32},
@@ -1188,7 +1189,7 @@ void apply_tier(std::vector<DevicePlan>& p, const model::Qwen4ExpDesc& d, const 
 // with --host-experts auto / cpu): the CPU computes a share of a step's misses while the card reads the
 // rest, so the misses go at the two rates' sum. Not under tp: a card's half expert at one row costs the
 // CPU more than PCIe there, so plain steps read every miss over the link.
-inline constexpr double kTierVramGbps = 457.8;   // 77.6 % of the B70's 590 GB/s (Qwen3.8's decode)
+inline constexpr double kTierVramGbps = 592.0;   // 77.6 % of Max 1100's 763 GB/s read ceiling (PVC)
 inline constexpr double kTierHostGbps = 11.2;    // one expert read in place from pinned host memory (PCIe 3.0 x16)
 inline constexpr double kTierCpuGbps = 32.6;     // an expert's bytes over the CPU's time for one row
 double tier_decode_ms(const ExpertBudget& b, const ExpertTier& t, const std::vector<uint32_t>& prof, bool cpu = false);
@@ -1448,7 +1449,7 @@ inline constexpr uint32_t kPfLongFrom = 32768;
 // and at most the scratch's `rows`; under it at most kPfCWide.
 inline uint32_t pf_long_chunk(size_t n, uint32_t rows) {
   if (n < kPfLongFrom || rows <= kPfCWide) return rows < kPfCWide ? rows : kPfCWide;
-  const size_t q = (n + 3) / 4, c = (q + kPfC - 1) / kPfC * kPfC;
+  const size_t q = n >= 65536 ? (n + 3) / 4 : (n + 1) / 2, c = (q + kPfC - 1) / kPfC * kPfC;
   return uint32_t(c < kPfCWide ? kPfCWide : c > rows ? rows : c);
 }
 struct PfChunkChoice {

@@ -464,7 +464,8 @@ void test_qwen4_rows_price() {
   CHECK_NEAR(pass32({2, 4, 1}), one.list84 + one.pass16, 1e-12);   // 3 + 5 in one block, 2 in the next
   // the deal: two at 0.7 keep the 8-row list, at 0.8 pay for the 16; three give the 8 rows to the likeliest; four K 3
   CHECK((server::deal_by_cost({0.7, 0.7}, {7, 7}, 16, price1) == std::vector<uint32_t>{3, 3}));
-  CHECK((server::deal_by_cost({0.8, 0.8}, {7, 7}, 16, price1) == std::vector<uint32_t>{7, 7}));
+  CHECK((server::deal_by_cost({0.82, 0.82}, {7, 7}, 16, price1) == std::vector<uint32_t>{7, 7}));
+  CHECK((server::deal_by_cost({0.8, 0.8}, {7, 7}, 16, pass32) == std::vector<uint32_t>{7, 7}));
   CHECK((server::deal_by_cost({0.6, 0.85, 0.7}, {7, 7, 7}, 16, price1) == std::vector<uint32_t>{3, 7, 3}));
   CHECK((server::deal_by_cost({0.8, 0.8, 0.8, 0.8}, {7, 7, 7, 7}, 16, price1) == std::vector<uint32_t>{3, 3, 3, 3}));
   // tp: up to 4 requests one row group, past 4 two (slots 0..3, 4..7 of 8)

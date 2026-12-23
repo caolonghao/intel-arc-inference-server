@@ -33,7 +33,9 @@ std::string wrong_build(const Context& ctx, const std::string& target) {
             "rebuild with -DB70_OCLOC_DEVICE=bmg-g31"
       : is_d270(id) ? "an Intel D270 runs the cri build: the -cri image or tarball, or rebuild with "
                       "-DB70_OCLOC_DEVICE=cri"
-                    : "rebuild with -DB70_OCLOC_DEVICE=<ocloc device of this card>";
+      : id == 0x0BDA
+          ? "a Data Center GPU Max 1100 runs the pvc build: rebuild with -DB70_OCLOC_DEVICE=pvc"
+          : "rebuild with -DB70_OCLOC_DEVICE=<ocloc device of this card>";
   return std::format("{} (device ID 0x{:04X}, IP version {}), kernel build target {}: the kernels are built for another "
                      "GPU die; {}", ctx.name(), id, ip ? std::format("0x{:08X}", ip) : "unavailable", target, fix);
 }

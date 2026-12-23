@@ -241,14 +241,14 @@ inline constexpr SmallMTuning kSmallMTuning[] = {
     // shapes), magic dequant; the target head's 2-bit candidate pass at the 7 draft rows. Beside several requests the
     // draft list's rows also at the batched passes' 16, 32 and 64 rows (32 and 64 by gemm_sm_wide's row chunk, as
     // Qwen4-35B-A3B's drafter rows), fc at the rows projection's 32, the candidate head at 15, 31 and 63
-    {2560, 6144, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32},
+    {2560, 6144, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, false, true},
     {4096, 2560, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, true, true},
-    {2560, 15360, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, false, true},
-    {7680, 2560, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32},
+    {2560, 15360, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 1, 1, true, true},
+    {7680, 2560, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, false, true},
     {2560, 640, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, false, true},
-    {2560, 256, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, false, true},
-    {12800, 2560, 1, 1, true, true, false, false, kSmDraft8W, 0, kWideRc32},
-    {2560, 2048, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32},
+    {2560, 256, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 1, 1, true, true},
+    {12800, 2560, 1, 1, true, true, false, false, kSmDraft8W, 0, kWideRc32, kWideNone, 8, false, 0, 0, 1, true, true},
+    {2560, 2048, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, false, true},
     {2560, 248320, 1, 3, false, true, false, false, kSmDraft7W63, 31, kWideNone, kWideNone, 8, false, 0, 0, 1, false, true},
     {2560, 124160, 1, 3, false, true, false, false, kSmDraft7, 0, kWideNone, kWideNone, 8, false, 0, 0, 1, false, true},     // its half on a `--parallel tp` card
     // Qwen4-35B-A3B's DFlash 2 drafter loaded as int8 (its bf16 release quantised at load) at its block's 8 rows -
@@ -264,12 +264,12 @@ inline constexpr SmallMTuning kSmallMTuning[] = {
     // same sites plus the conv kernel projections' and the context's 2048 x 512 - each the in-work-group split-K writing
     // one slice (the plain df_prep / df_select read them), magic dequant: Flash-Next's int4 drafter rows' form; the
     // draft list's also at the batched pass's 32 rows (four requests' blocks) by gemm_sm_wide's row chunk
-    {2048, 2560, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32},
-    {2048, 2048, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32},
-    {2048, 12288, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, false, true},
-    {6144, 2048, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32},
+    {2048, 2560, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, true, true},
+    {2048, 2048, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 1, 1, true, true},
+    {2048, 12288, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 1, 1, true, true},
+    {6144, 2048, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 0, 1, true, true},
     // fc also at the rows projection's 32 rows (several requests' commits in one list)
-    {10240, 2048, 1, 1, true, true, false, false, kSmDraft8W, 0, kWideRc32, kWideNone, 8, false, 0, 0, 1, true, false},
+    {10240, 2048, 1, 1, true, true, false, false, kSmDraft8W, 0, kWideRc32, kWideNone, 8, false, 0, 0, 1, true, true},
     {2048, 256, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 1, 1, true, true},
     {2048, 512, 1, 1, true, true, false, false, kSmDraft8W64, 0, kWideRc32, kWideRc32, 8, false, 0, 1, 1, true, true},
     // Qwen3.8

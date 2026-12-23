@@ -80,28 +80,27 @@ MtpCost MtpCost::flash_next_dflash() {
   return c;
 }
 
-// Qwen3.8-Flash-Next with the DFlash 2 drafter under tp: b70-serve's load-time measurement (depth 4096, the medians of
-// several loads).
+// Qwen3.8-Flash-Next with the DFlash 2 drafter under tp: Max 1100 (PVC) qwen4_dflash_rounds 4k settled measurements
+// (100% experts resident in HBM2e, 0 host experts).
 MtpCost MtpCost::tp_flash_next_dflash() {
   MtpCost c;
-  c.verify = {1.000, 1.175, 1.429, 1.608, 1.664, 1.797, 1.975, 2.089};
-  c.draft.assign(7, 0.120);
+  c.verify = {1.000, 1.056, 1.176, 1.224, 1.280, 1.350, 1.464, 1.527};
+  c.draft.assign(7, 0.132);
   return c;
 }
 
-// Qwen4-35B-A3B with the DFlash 2 drafter, one card and tp: b70-serve's load-time measurement (depth 4096, the medians
-// of several loads), in the mode's plain steps.
+// Qwen4-35B-A3B with the DFlash 2 drafter: Max 1100 (PVC) qwen4_dflash_rounds 4k settled measurements (one card and tp).
 MtpCost MtpCost::qwen4_35b_dflash_one_card() {
   MtpCost c;
-  c.verify = {1.000, 1.136, 1.284, 1.335, 1.433, 1.533, 1.622, 1.702};
-  c.draft.assign(7, 0.149);
+  c.verify = {1.000, 1.141, 1.201, 1.274, 1.319, 1.375, 1.498, 1.579};
+  c.draft.assign(7, 0.137);
   return c;
 }
 
 MtpCost MtpCost::qwen4_35b_dflash_tp() {
   MtpCost c;
-  c.verify = {1.000, 1.228, 1.449, 1.547, 1.494, 1.607, 1.722, 1.818};
-  c.draft.assign(7, 0.169);
+  c.verify = {1.000, 1.113, 1.141, 1.274, 1.317, 1.360, 1.480, 1.604};
+  c.draft.assign(7, 0.149);
   return c;
 }
 

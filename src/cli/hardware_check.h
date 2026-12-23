@@ -37,6 +37,8 @@ inline constexpr CardModel kCardModels[] = {
     {0x6754, "Intel D270", CardSupport::Experimental},
     {0x6755, "Intel D270", CardSupport::Experimental},
     {0x6756, "Intel D270", CardSupport::Experimental},
+    // Ponte Vecchio (Max 1100)
+    {0x0BDA, "Intel Data Center GPU Max 1100", CardSupport::Experimental},
 };
 
 using CardPair = std::array<uint32_t, 2>;

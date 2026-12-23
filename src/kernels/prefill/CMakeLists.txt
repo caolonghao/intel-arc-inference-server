@@ -231,6 +231,8 @@ if(B70_Q4EXP)
   add_ocloc_kernel(pf_gemm_T0_R_M64_T2 SOURCE ${PF_GEMM_CL} DEFINES TRANSB=0 RASTER=1 WG_M=64 TAIL_ATOM=2
                    OPTIONS -cl-intel-256-GRF-per-thread)
   # and its norm on load at q4m's hidden width (the kernels test's --bench-hc only: over xn the faster form there)
+  add_ocloc_kernel(pf_gemm_T0_R_M64_T2_NA2560 SOURCE ${PF_GEMM_CL} DEFINES TRANSB=0 RASTER=1 WG_M=64 TAIL_ATOM=2
+                   NORM_A=2560 OPTIONS -cl-intel-256-GRF-per-thread)
   add_ocloc_kernel(pf_gemm_T0_R_M64_T2_NA2048 SOURCE ${PF_GEMM_CL} DEFINES TRANSB=0 RASTER=1 WG_M=64 TAIL_ATOM=2
                    NORM_A=2048 OPTIONS -cl-intel-256-GRF-per-thread)
   # the raster form at 64 rows a work-group over every column: Qwen3.8-Flash-Next's 512-column down slab below 4096

@@ -275,7 +275,7 @@ inline std::string pf_gemm_hcfin_variant(bool raster = false) {
 // The same at 64 rows a work-group (WG_M 64) where the 128-row blocks put fewer work-groups than cores on the card (a
 // 2048-row chunk: 16 of 32); the same sums.
 inline constexpr unsigned kPfGemmTailM = 128;
-inline constexpr unsigned pf_gemm_tail_m(unsigned M) { return M / kPfGemmTailM < kBuiltXeCores ? 64 : kPfGemmTailM; }
+inline constexpr unsigned pf_gemm_tail_m(unsigned M) { return M / kPfGemmTailM < 56 ? 64 : kPfGemmTailM; }
 inline std::string pf_gemm_tail_variant(unsigned wg_m = kPfGemmTailM) {
   return "pf_gemm_T0_R_M" + std::to_string(wg_m) + "_T2";
 }

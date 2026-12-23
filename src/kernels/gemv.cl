@@ -318,9 +318,10 @@ __kernel void gemv(__global const uint* restrict w,
 #else
       __global const uint* tile = w + ((size_t)n_tile * G + g) * TILE_U32;
 #endif
-      uint8 blk = intel_sub_group_block_read8(tile);
-      wv[0] = blk.s0; wv[1] = blk.s1; wv[2] = blk.s2; wv[3] = blk.s3;
-      wv[4] = blk.s4; wv[5] = blk.s5; wv[6] = blk.s6; wv[7] = blk.s7;
+      uint4 blk0 = intel_sub_group_block_read4(tile);
+      uint4 blk1 = intel_sub_group_block_read4(tile + 64);
+      wv[0] = blk0.s0; wv[1] = blk0.s1; wv[2] = blk0.s2; wv[3] = blk0.s3;
+      wv[4] = blk1.s0; wv[5] = blk1.s1; wv[6] = blk1.s2; wv[7] = blk1.s3;
       ushort sh = intel_sub_group_block_read_us((__global const ushort*)(tile + 128));
       scalea[a] = (float)as_half(sh);
 #endif
