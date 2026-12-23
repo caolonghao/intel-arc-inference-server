@@ -554,15 +554,15 @@ struct RowsPrice {
   std::array<double, kTpRows / kVerifyRows - 1> list32{};   // two .. eight requests (tp)
   double pass32 = 0, pass16 = 0;
 };
-inline constexpr RowsPrice kRowsPriceOneCard{{17.33, 17.37, 18.69}, 18.60, 12.95, 1.26,
-                                             {7.04, 7.98, 8.95, 9.50, 10.14, 10.81, 11.42, 11.74},
-                                             {19.69, 21.00, 21.67, 24.21, 25.70, 27.28, 28.06}, 2.16, 1.66};
+inline constexpr RowsPrice kRowsPriceOneCard{{25.80, 24.14, 25.42}, 26.27, 19.01, 2.25,
+                                             {11.31, 12.91, 13.58, 14.41, 14.92, 15.55, 16.95, 17.86},
+                                             {26.72, 28.21, 29.70, 31.19, 32.98, 34.32, 35.66}, 3.36, 2.60};
 inline constexpr RowsPrice kRowsPriceTp{
-    {14.74, 14.85, 15.54}, 15.46, 10.04, 1.34, {5.37, 6.75, 8.10, 8.68, 8.04, 8.56, 8.98, 9.40},
-    {16.37, 17.46, 18.02, 19.43, 20.16, 20.82, 21.16}, 2.32, 1.84};
+    {23.25, 22.37, 23.08}, 23.11, 15.86, 2.50, {9.89, 11.01, 11.30, 12.61, 13.03, 13.46, 14.65, 15.88},
+    {25.67, 26.62, 27.57, 28.52, 29.62, 31.03, 31.35}, 3.85, 2.92};
 inline constexpr RowsPrice kRowsPriceFlashNextTp{
-    {23.28, 22.57, 24.03}, 24.00, 16.12, 2.08, {8.89, 10.07, 11.10, 12.28, 13.07, 13.96, 14.78, 15.49},
-    {32.76, 33.88, 34.99, 36.11, 37.33, 38.59, 39.45}, 3.41, 2.44};
+    {35.86, 34.47, 35.20}, 35.97, 23.81, 3.08, {14.98, 15.81, 17.61, 18.33, 19.17, 20.22, 21.92, 22.87},
+    {43.87, 45.03, 46.19, 47.35, 48.79, 50.03, 50.82}, 4.67, 3.53};
 // a tp engine's table: the model's own where measured
 inline const RowsPrice& rows_price_tp(const model::Qwen4ExpDesc& d) {
   return d.name == "qwen3.8-flash-next" ? kRowsPriceFlashNextTp : kRowsPriceTp;
@@ -1090,7 +1090,7 @@ void apply_tier(std::vector<DevicePlan>& p, const model::Qwen4ExpDesc& d, const 
 // rest, so the misses go at the two rates' sum - kTierCpuGbps is an expert's bytes over the box's startup measurement
 // at one row (2026-11-27: 80 us an expert against PCIe's 246). Not under tp: a card's half expert at one row costs the
 // CPU more than PCIe there (296 us), so plain steps read every miss over the link.
-inline constexpr double kTierVramGbps = 457.8;   // 77.6 % of the B70's 590 GB/s (Qwen3.8's decode)
+inline constexpr double kTierVramGbps = 592.0;   // 77.6 % of Max 1100's 763 GB/s read ceiling (PVC)
 inline constexpr double kTierHostGbps = 11.2;    // one expert read in place from pinned host memory (PCIe 3.0 x16)
 inline constexpr double kTierCpuGbps = 32.6;     // an expert's 2.61 MB in 80 us on the CPU (one row, 22 cores)
 double tier_decode_ms(const ExpertBudget& b, const ExpertTier& t, const std::vector<uint32_t>& prof, bool cpu = false);
@@ -1338,7 +1338,7 @@ inline constexpr uint32_t kPfLongFrom = 32768;
 // and at most the scratch's `rows`; under it at most kPfCWide.
 inline uint32_t pf_long_chunk(size_t n, uint32_t rows) {
   if (n < kPfLongFrom || rows <= kPfCWide) return rows < kPfCWide ? rows : kPfCWide;
-  const size_t q = (n + 3) / 4, c = (q + kPfC - 1) / kPfC * kPfC;
+  const size_t q = n >= 65536 ? (n + 3) / 4 : (n + 1) / 2, c = (q + kPfC - 1) / kPfC * kPfC;
   return uint32_t(c < kPfCWide ? kPfCWide : c > rows ? rows : c);
 }
 struct PfChunkChoice {

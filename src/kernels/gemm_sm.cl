@@ -488,11 +488,12 @@ __kernel void gemm_sm(__global const uint* restrict w,
 #endif
 #if WPF
   // the tiles of the sub-group's first group; the walk reads each next group's while this one's DPAS run
-  uint8 wnb[NT];
+  uint4 wnb0[NT], wnb1[NT];
   ushort wns[NT];
   for (int t = 0; t < NT; ++t) {
     __global const uint* tile = w + ((size_t)(n_tile + t) * G + gbase) * TILE_U32;
-    wnb[t] = intel_sub_group_block_read8(tile);
+    wnb0[t] = intel_sub_group_block_read4(tile);
+    wnb1[t] = intel_sub_group_block_read4(tile + 64);
     wns[t] = intel_sub_group_block_read_us((__global const ushort*)(tile + 128));
   }
 #endif
@@ -618,20 +619,23 @@ __kernel void gemm_sm(__global const uint* restrict w,
       scale = (float)scales[(size_t)g * N + n + t * SG];
 #else
 #if WPF
-      const uint8 blk = wnb[t];
+      const uint4 blk0 = wnb0[t];
+      const uint4 blk1 = wnb1[t];
       scale = (float)as_half(wns[t]);
       if (i + 1 < G_PER_SG) {
         __global const uint* next = w + ((size_t)(n_tile + t) * G + g + KSL) * TILE_U32;
-        wnb[t] = intel_sub_group_block_read8(next);
+        wnb0[t] = intel_sub_group_block_read4(next);
+        wnb1[t] = intel_sub_group_block_read4(next + 64);
         wns[t] = intel_sub_group_block_read_us((__global const ushort*)(next + 128));
       }
 #else
       __global const uint* tile = w + ((size_t)(n_tile + t) * G + g) * TILE_U32;
-      const uint8 blk = intel_sub_group_block_read8(tile);
+      const uint4 blk0 = intel_sub_group_block_read4(tile);
+      const uint4 blk1 = intel_sub_group_block_read4(tile + 64);
       scale = (float)as_half(intel_sub_group_block_read_us((__global const ushort*)(tile + 128)));
 #endif
-      wv[0] = blk.s0; wv[1] = blk.s1; wv[2] = blk.s2; wv[3] = blk.s3;
-      wv[4] = blk.s4; wv[5] = blk.s5; wv[6] = blk.s6; wv[7] = blk.s7;
+      wv[0] = blk0.s0; wv[1] = blk0.s1; wv[2] = blk0.s2; wv[3] = blk0.s3;
+      wv[4] = blk1.s0; wv[5] = blk1.s1; wv[6] = blk1.s2; wv[7] = blk1.s3;
 #endif
       // Dequantised once into the B operand, used by every row block; the group's DPAS chain from
       // zero, then the g64 scale in fp32 (the checkpoint's semantics - no scale folded into bf16).

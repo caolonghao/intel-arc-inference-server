@@ -27,6 +27,7 @@ inline constexpr CardModel kCardModels[] = {
     {0xE223, "Intel Arc Pro B70", CardSupport::Tested},
     {0xE222, "Intel Arc Pro B65", CardSupport::Untested},
     {0xE211, "Intel Arc Pro B60", CardSupport::Untested},
+    {0x0BDA, "Intel Data Center GPU Max 1100", CardSupport::Untested},
 };
 
 using CardPair = std::array<uint32_t, 2>;

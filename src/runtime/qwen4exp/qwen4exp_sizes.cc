@@ -1308,8 +1308,16 @@ PfChunkChoice one_card_chunk_choice(const model::Qwen4ExpDesc& d, std::function_
   const PfChunkChoice c = pf_chunk_choice(d, at(kPfC), at(kPfCWide), counts, false, cpu);
   if (long_ok && c.rows == kPfCWide && widest >= kPfCLong)
     if (const PfChunkChoice l = pf_chunk_choice(d, at(kPfCWide), at(kPfCLong), counts, false, cpu);
-        l.rows == kPfCLong && slab_bytes(kPfCLong) >= slab_bytes(kPfCWide))
+        l.rows == kPfCLong && slab_bytes(kPfCLong) >= slab_bytes(kPfCWide)) {
+      if (widest >= kPfCMax) {
+        const ExpertBudget b16 = at(kPfCMax);
+        if (all_resident(d, b16, false) && slab_bytes(kPfCMax) >= slab_bytes(kPfCLong))
+          if (const PfChunkChoice m = pf_chunk_choice(d, at(kPfCLong), b16, counts, false, cpu);
+              m.rows == kPfCMax && m.ms_wide <= m.ms_narrow * (1.0 + kPfWideDecodeBar))
+            return m;
+      }
       return l;
+    }
   return c;
 }
 

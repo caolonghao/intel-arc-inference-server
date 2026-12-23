@@ -45,6 +45,8 @@ Module::Module(Context& ctx, const std::string& bin_path) {
           : id == 0xE223 || id == 0xE222
               ? "an Arc Pro B70 or B65 runs the default build (bmg-g31): the image or tarball without -bmg-g21, or "
                 "rebuild with -DB70_OCLOC_DEVICE=bmg-g31"
+          : id == 0x0BDA
+              ? "a Data Center GPU Max 1100 runs the pvc build: rebuild with -DB70_OCLOC_DEVICE=pvc"
               : "rebuild with -DB70_OCLOC_DEVICE=<ocloc device of this card>";
       throw std::runtime_error(std::format("zeModuleCreate({}) -> {}: {} (device ID 0x{:04X}, IP version {}), "
                                            "kernel build target {}: the kernels are built for another GPU die; {}\n{}",

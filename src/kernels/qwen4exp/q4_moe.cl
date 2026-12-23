@@ -417,9 +417,10 @@ inline float dot8(uint word, ushort8 xv) {
 }
 inline void load_tile8(const __global uint* restrict tile, uint lane, uint* wv) {
   (void)lane;
-  const uint8 b = intel_sub_group_block_read8(tile);
-  wv[0] = b.s0; wv[1] = b.s1; wv[2] = b.s2; wv[3] = b.s3;
-  wv[4] = b.s4; wv[5] = b.s5; wv[6] = b.s6; wv[7] = b.s7;
+  const uint4 b0 = intel_sub_group_block_read4(tile);
+  const uint4 b1 = intel_sub_group_block_read4(tile + 64);
+  wv[0] = b0.s0; wv[1] = b0.s1; wv[2] = b0.s2; wv[3] = b0.s3;
+  wv[4] = b1.s0; wv[5] = b1.s1; wv[6] = b1.s2; wv[7] = b1.s3;
 }
 inline float tile_dot(const __global uint* restrict tile, const __global ushort* restrict xr,
                       uint g0, uint g1, uint lane) {
@@ -552,7 +553,9 @@ __kernel void q4_moe_down(__global const uint* restrict route, __global const us
                           CPU_ARGS, __global const uint* restrict w_gu, __global const float* restrict cpu_y
 #endif
                           ) {
+#if !MOE_TP_PART
   __local float red[SLOTS * DN_KS][SG];
+#endif
   const uint lid = get_local_id(0);
   const uint lane = lid % SG;
   const uint sg = lid / SG;
@@ -588,18 +591,18 @@ __kernel void q4_moe_down(__global const uint* restrict route, __global const us
     acc = tile_dot(w_sh + ((size_t)n_tile * G_DN + g0) * TILE_U32, hr, g0, g0 + G_DN / DN_KS, lane);
 #endif
   }
+#if MOE_TP_PART
+#if DN_KS != 1
+#error "q4_moe MOE_TP_PART: DN_KS 1 (a card's 5 groups in one partial)"
+#endif
+  y[((size_t)slot * M + m) * HIDDEN + n_tile * SG + lane] = acc;
+#else
   red[sg][lane] = acc;
   barrier(CLK_LOCAL_MEM_FENCE);
   for (uint stride = DN_KS / 2; stride > 0; stride >>= 1) {
     if (q < stride) red[sg][lane] += red[sg + stride][lane];
     barrier(CLK_LOCAL_MEM_FENCE);
   }
-#if MOE_TP_PART
-#if DN_KS != 1
-#error "q4_moe MOE_TP_PART: DN_KS 1 (a card's 5 groups in one partial)"
-#endif
-  y[((size_t)slot * M + m) * HIDDEN + n_tile * SG + lane] = red[sg][lane];
-#else
   if (sg == 0) {
     float sum = 0.0f;
     for (uint k = 0; k < MOE_K; ++k) {

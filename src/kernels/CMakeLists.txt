@@ -7776,7 +7776,7 @@ if(DFLASH_Q4M_BUILT)
   endforeach()
   # its packed int4 g64 export at the same 8 rows (kSmallMTuning's layout-1 rows: one slice, magic dequant, each with
   # its row's knobs)
-  foreach(kn "2048 2560" "2048 2048" "2048 12288 XA" "6144 2048" "10240 2048 PF" "2048 256 CSG 1 PF XA"
+  foreach(kn "2048 2560 PF XA" "2048 2048 CSG 1 PF XA" "2048 12288 CSG 1 PF XA" "6144 2048 PF XA" "10240 2048 PF XA" "2048 256 CSG 1 PF XA"
              "2048 512 CSG 1 PF XA")
     separate_arguments(_kn UNIX_COMMAND "${kn}")
     list(POP_FRONT _kn _k _n)
@@ -7816,8 +7816,8 @@ endif()
 if(DFLASH_Q4_BUILT)
   set(_fn_small_m kernel_gemm_sm_M7_K2560_N248320_S1_L3_mg_xa)
   # (each with its kSmallMTuning row's knobs)
-  foreach(kn "2560 6144" "4096 2560 PF XA" "2560 15360 XA" "7680 2560" "2560 640 XA" "2560 256 XA" "12800 2560"
-             "2560 2048")
+  foreach(kn "2560 6144 XA" "4096 2560 PF XA" "2560 15360 CSG 1 PF XA" "7680 2560 XA" "2560 640 XA" "2560 256 CSG 1 PF XA" "12800 2560 PF XA"
+             "2560 2048 XA")
     separate_arguments(_kn UNIX_COMMAND "${kn}")
     list(POP_FRONT _kn _k _n)
     add_gemm_sm_variant(8 ${_k} ${_n} 1 1 WG MG ${_kn})
@@ -7827,7 +7827,7 @@ if(DFLASH_Q4_BUILT)
   # beside several requests (kSmDraft8W64 / kSmDraft8W / kSmDraft7W63): the draft list's rows at the batched passes'
   # 16 rows (their row's knobs) and at 32 and 64 by gemm_sm_wide's row chunk, fc at the rows projection's 32, the 2-bit
   # candidate head at 15, and at 31 and 63 at 256 GRF
-  foreach(kn "2560 6144" "4096 2560 PF XA" "2560 15360 XA" "7680 2560" "2560 640 XA" "2560 256 XA" "2560 2048")
+  foreach(kn "2560 6144 XA" "4096 2560 PF XA" "2560 15360 CSG 1 PF XA" "7680 2560 XA" "2560 640 XA" "2560 256 CSG 1 PF XA" "2560 2048 XA")
     separate_arguments(_kn UNIX_COMMAND "${kn}")
     list(POP_FRONT _kn _k _n)
     add_gemm_sm_variant(16 ${_k} ${_n} 1 1 WG MG ${_kn})

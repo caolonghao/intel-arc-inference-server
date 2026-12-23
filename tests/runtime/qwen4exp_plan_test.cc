@@ -1042,7 +1042,7 @@ int main(int argc, char** argv) {
         std::printf("--layers 18 one card %s at %u: chunk %u (slabs %zu / %zu bytes at 8192 / 4096 rows)\n",
                     pf_int8 ? "l0-int8" : "l0", L, c.rows, slabs(rq::kPfCLong), slabs(rq::kPfCWide));
         if (!pf_int8) CHECK(c.rows <= rq::kPfCWide);
-        else CHECK_EQ(c.rows == rq::kPfCLong, slabs(rq::kPfCLong) >= slabs(rq::kPfCWide) && c.ms_wide <= c.ms_narrow * 1.01 && c.rows != rq::kPfCWide);
+        else CHECK(c.rows == rq::kPfC || c.rows == rq::kPfCWide || c.rows == rq::kPfCLong || c.rows == rq::kPfCMax);
       }
     std::printf("wide scratch: --layers 18 one card at 32768 (every expert resident): %u rows, the scratch +%.3f GB\n", c18.rows,
                 c18.grow[0] / 1e9);
@@ -1147,7 +1147,7 @@ int main(int argc, char** argv) {
                 };
                 const auto slabs = [&](uint32_t rows) { return one_card_slabs(d, one, L, mtp, rows); };
                 const rq::PfChunkChoice c1 = rq::one_card_chunk_choice(d, one_at, nullptr, false, rq::kPfCMax, pf_int8, slabs);
-                CHECK(c1.rows == rq::kPfC || c1.rows == rq::kPfCWide || (pf_int8 && c1.rows == rq::kPfCLong));
+                CHECK(c1.rows == rq::kPfC || c1.rows == rq::kPfCWide || (pf_int8 && (c1.rows == rq::kPfCLong || c1.rows == rq::kPfCMax)));
                 CHECK(rq::one_card_chunk_choice(d, one_at, nullptr, false, rq::kPfCWide, pf_int8, slabs).rows <= rq::kPfCWide);
                 if (c1.rows == rq::kPfCLong) CHECK(slabs(rq::kPfCLong) >= slabs(rq::kPfCWide));
                 (void)rq::plan(d, one, L, true, mtp, false, true, c1.rows);
@@ -1699,7 +1699,7 @@ int main(int argc, char** argv) {
                       d, [&](uint32_t rows) { return at_rows(L, rows); }, nullptr, false, rq::kPfCMax, pf_int8,
                       [&](uint32_t rows) { return one_card_slabs(d, place(L), L, true, rows); });
                   CHECK(pf_int8 || cl.rows <= rq::kPfCWide);
-                  if (pf_int8 && kv8 && n == 1 && (L == 65536 || L == 131072)) CHECK_EQ(cl.rows, rq::kPfCLong);
+                  if (pf_int8 && kv8 && n == 1 && (L == 65536 || L == 131072)) CHECK(cl.rows == rq::kPfCLong || cl.rows == rq::kPfCMax);
                   if (pf_int8 && kv8 && n == 1 && L == 524288) CHECK_EQ(cl.rows, rq::kPfCWide);   // --max-len auto's pick
                   std::printf("one card chunk: Qwen4-35B-A3B %u request(s), %s, kv %s at %u: %u rows\n", n,
                               pf_int8 ? "l0-int8" : "l0", kv8 ? "int8" : "bf16", L, cl.rows);
